@@ -991,8 +991,9 @@ const SPOTS = [
     title: "스시자로",
     sub: "마운자로 처방",
     tagline: "처방 병원 가격과 진료시간 한눈에",
-    cover: "img/sushizaro.jpg",
-    coverPos: "center 62%",
+    cover: "img/sushizaro-trip.jpg",
+    coverPos: "center 50%",
+    tilePos: "center 22%",
     sections: [
       {
         icon: "star", title: "1개월 가격 비교",
@@ -1164,7 +1165,7 @@ function home() {
     if (i === SLOTS) tiles.push(`<h3 class="etc">기타</h3>`);
     tiles.push(s
       ? `<a class="tile${i >= SLOTS ? " wide" : ""}" style="--area:${(AREAS[s.id] || {}).c || "var(--teal-deep)"}" href="#${s.id}" aria-label="${s.title} 자세히 보기">
-           <img src="${s.cover}" alt="">
+           <img src="${s.cover}" alt=""${s.tilePos ? ` style="object-position:${s.tilePos}"` : ""}>
            <div class="cap"><div><strong>${ic("pin")}${s.title}</strong><span>${s.sub}</span></div><span class="go">${ic("chev")}</span></div>
          </a>`
       : `<div class="tile empty"><div><b>꼭지 ${i + 1}</b>다음 일정이 여기 들어와요</div></div>`);
@@ -2212,7 +2213,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261129070658";
+const BUILD = "20261129074048";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
