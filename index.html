@@ -991,9 +991,8 @@ const SPOTS = [
     title: "스시자로",
     sub: "마운자로 처방",
     tagline: "처방 병원 가격과 진료시간 한눈에",
-    cover: "img/sushizaro-trip.jpg",
+    cover: "img/sushizaro-trip2.jpg",
     coverPos: "center 50%",
-    tilePos: "center 22%",
     sections: [
       {
         icon: "star", title: "1개월 가격 비교",
@@ -2213,7 +2212,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261129074048";
+const BUILD = "20261129074456";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
