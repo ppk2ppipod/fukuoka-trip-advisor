@@ -1637,7 +1637,7 @@ function mapView() {
       <div class="m-top">
         <a class="back" href="#">${ic("back")}목록</a>
         <span class="m-origin" id="m-origin">${ic("target")}<span>내 위치 찾는 중…</span></span>
-        <button class="m-loc" type="button" data-map="locate" aria-label="내 위치 다시 찾기">${ic("target")}</button>
+        <button class="m-loc" type="button" data-map="locate" aria-label="내 위치로 지도 옮기기">${ic("target")}</button>
       </div>
       <section class="m-sheet${mapS.mini ? " mini" : ""}" id="m-sheet" aria-label="장소 목록">
         <button class="m-handle" type="button" data-map="sheet" aria-label="목록 접기, 펼치기"></button>
@@ -1728,7 +1728,9 @@ function mapMe() {
   LME = L.marker(mapS.origin, { icon: L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11], html: `<span class="me-dot"></span>` }), zIndexOffset: 1000, keyboard: false }).addTo(LMAP);
 }
 
-async function mapSetOrigin(ll, how) {
+let originTok = 0;
+async function mapSetOrigin(ll, how, quiet = false) {
+  const tok = ++originTok; // 늦게 온 예전 계산이 새 위치 결과를 덮지 않게
   mapS.origin = ll; mapS.how = how; mapS.loading = true; mapList(); mapMe();
   mapS.tr = {}; PLACES.forEach(p => mapS.tr[p.id] = transitPlan(ll, p.ll));
   const walk = {};
@@ -1737,11 +1739,28 @@ async function mapSetOrigin(ll, how) {
     const j = await r.json();
     PLACES.forEach((p, i) => { const d = j.durations[0][i + 1], m = j.distances[0][i + 1]; walk[p.id] = d == null ? null : { min: d / 60, m }; });
   } catch { /* 길 정보가 안 오면 직선거리로 어림 */ }
+  if (tok !== originTok) return;
   PLACES.forEach(p => { if (!walk[p.id]) { const m = geoDist(ll, p.ll) * 1.25; walk[p.id] = { min: m / 75, m }; } });
   mapS.walk = walk; mapS.loading = false;
   mapList(); mapResult();
   if (mapS.sel) mapRoute();
-  else if (LMAP && how.startsWith("내 위치")) LMAP.setView(ll, 15, { animate: false });
+  else if (LMAP && !quiet && how.startsWith("내 위치")) LMAP.setView(ll, 15, { animate: false });
+}
+
+// 위치를 찾은 뒤에는 지도를 보는 동안 계속 따라간다. 파란 점은 바로 옮기고, 걷는 시간은 120m 넘게 움직였을 때만 다시 계산.
+let GEO_WATCH = null, geoCalcAt = null;
+function stopFollow() { if (GEO_WATCH !== null) { navigator.geolocation.clearWatch(GEO_WATCH); GEO_WATCH = null; } }
+function startFollow(from) {
+  geoCalcAt = from;
+  if (GEO_WATCH !== null || !navigator.geolocation) return;
+  GEO_WATCH = navigator.geolocation.watchPosition(pos => {
+    const ll = [pos.coords.latitude, pos.coords.longitude];
+    if (!LMAP || geoDist(ll, TENJIN_LL) > 40000) return;
+    const label = `내 위치 따라가는 중 (오차 ${Math.round(pos.coords.accuracy)}m)`;
+    if (LME) LME.setLatLng(ll);
+    const o = document.getElementById("m-origin"); if (o) o.innerHTML = `${ic("target")}<span>${label}</span>`;
+    if (!geoCalcAt || geoDist(ll, geoCalcAt) > 120) { geoCalcAt = ll; mapSetOrigin(ll, label, true); }
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
 }
 
 function mapLocate() {
@@ -1752,7 +1771,8 @@ function mapLocate() {
   navigator.geolocation.getCurrentPosition(pos => {
     const ll = [pos.coords.latitude, pos.coords.longitude];
     if (geoDist(ll, TENJIN_LL) > 40000) return fallback("지금 후쿠오카 밖이에요");
-    mapSetOrigin(ll, `내 위치 기준 (오차 ${Math.round(pos.coords.accuracy)}m)`);
+    mapSetOrigin(ll, `내 위치 따라가는 중 (오차 ${Math.round(pos.coords.accuracy)}m)`);
+    startFollow(ll);
   }, err => fallback(err.code === 1 ? "위치 허용 안 됨" : "위치 못 찾음"), { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 });
 }
 
@@ -2181,7 +2201,7 @@ function render(scroll = true) {
   document.getElementById("app").innerHTML =
     id === "weather" && EMBED_WEATHER ? weatherView() : id === "pack" ? pack() : id === "map" ? mapView() : id === "flight" ? flightView() : id === "taxfree" ? taxfreeView() : id === "sos" ? sosView() : id === "grocery" ? detail(GROCERY) : s ? detail(s) : home();
   if (scroll) window.scrollTo(0, 0);
-  if (id === "map") initMap(); else { if (LMAP) { LMAP.remove(); LMAP = null; LME = null; } }
+  if (id === "map") initMap(); else { stopFollow(); if (LMAP) { LMAP.remove(); LMAP = null; LME = null; } }
 }
 // ?theme=light 또는 ?theme=dark로 밝기를 고정해서 볼 수 있어요
 const forceTheme = new URLSearchParams(location.search).get("theme");
@@ -2192,7 +2212,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261129065838";
+const BUILD = "20261129070658";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
