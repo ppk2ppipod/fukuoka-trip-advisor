@@ -720,6 +720,9 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
   text-decoration: none; font-family: var(--font); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fr-btn b { font-size: 13px; font-weight: 800; opacity: .9; }
 .map.fr-map { background: var(--teal-deep); color: var(--surface); }
+
+.fr-btn em { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: var(--pop); padding: 1px 6px; border-radius: 999px; align-self: center; }
+.fr-note { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -1353,7 +1356,13 @@ function tokyoISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
 }
 
-const FR24 = "https://www.flightradar24.com/data/flights/"; // 편명별 실시간 위치·도착 예정 (Flightradar24)
+const FR24 = "https://www.flightradar24.com/data/flights/"; // 편명별 운항 정보 (Flightradar24)
+// 비행 중(출발 30분 전 ~ 도착 1시간 뒤, 지연 대비)이면 레이더 지도에서 그 비행기를 바로 따라가는 주소로, 아니면 운항 정보 페이지로.
+// 레이더 주소(flightradar24.com/편명)는 비행기가 안 떠 있으면 엉뚱한 지도가 떠서 시간으로 나눈다. 1분마다 다시 그려서 저절로 바뀐다.
+function frLink(code, iso, dep, arr) {
+  const now = tokyoNow().min, live = tokyoISO() === iso && now >= hhmm(dep) - 30 && now <= hhmm(arr) + 60;
+  return { live, href: live ? `https://www.flightradar24.com/${code.toUpperCase()}` : FR24 + code.toLowerCase() };
+}
 
 function tripBlock() {
   const today = tokyoISO();
@@ -1395,8 +1404,11 @@ function tripBlock() {
     <div class="t-tabs" role="group" aria-label="날짜 선택">${tabs}</div>
     ${d.iso === "2026-12-01" ? `<div class="fr-strip">
       <span class="fr-q">${ic("plane")}비행기 지금 어디쯤?</span>
-      <a class="fr-btn tone-shop" href="${FR24}lj513" target="_blank" rel="noopener"><b>나봉</b>LJ513</a>
-      <a class="fr-btn tone-dish" href="${FR24}tw205" target="_blank" rel="noopener"><b>수봉</b>TW205</a>
+      ${[["나봉", "shop", "LJ513", "15:00", "15:55"], ["수봉", "dish", "TW205", "14:45", "16:20"]].map(([who, tone, code, dep, arr]) => {
+        const f = frLink(code, "2026-12-01", dep, arr);
+        return `<a class="fr-btn tone-${tone}" href="${f.href}" target="_blank" rel="noopener"><b>${who}</b>${code}${f.live ? `<em>실시간</em>` : ""}</a>`;
+      }).join("")}
+      <small class="fr-note">비행 중엔 레이더 지도로, 그 전후엔 운항 정보로 열려요</small>
     </div>` : ""}
     <ol class="t-list">${items}</ol>
     <details class="t-more" id="trip-more"${tripMore ? " open" : ""}>
@@ -1892,7 +1904,8 @@ function flightCard(f) {
       </div>
       <div class="fl-no"><b>${f.code}</b><span>${f.air}</span></div>
       <dl class="fl-notes">${f.notes.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      <div class="fl-links"><a class="map fr-map" href="${FR24}${f.code.toLowerCase()}" target="_blank" rel="noopener">${ic("plane")}Flightradar24로 위치 보기</a>${f.links.map(([u, t]) => `<a class="map" href="${u}" target="_blank" rel="noopener">${ic("link")}${t}</a>`).join("")}</div>
+      <div class="fl-links">${(() => { const m = /(\d{4})년 (\d{1,2})월 (\d{1,2})일/.exec(f.date), iso = m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "", r = frLink(f.code, iso, f.dep, f.arr);
+        return `<a class="map fr-map" href="${r.href}" target="_blank" rel="noopener">${ic("plane")}${r.live ? "실시간 레이더로 보기" : "Flightradar24 운항 정보"}</a>`; })()}${f.links.map(([u, t]) => `<a class="map" href="${u}" target="_blank" rel="noopener">${ic("link")}${t}</a>`).join("")}</div>
     </article>`;
 }
 
@@ -2208,7 +2221,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261130225410";
+const BUILD = "20261130230008";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
