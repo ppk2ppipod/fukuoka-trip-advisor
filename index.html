@@ -728,14 +728,14 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .place.ours { padding-top: 10px; }
 .ours-tag { display: none; }
 .ours-when { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 8px; margin: 4px 0 2px; }
-.ow-date { display: flex; align-items: baseline; gap: 4px; padding: 8px 12px; border-radius: 12px; background: var(--teal-wash); color: var(--teal-deep);
+.ow-date { display: flex; align-items: baseline; gap: 4px; padding: 6px 12px; border-radius: 12px; background: var(--teal-wash); color: var(--teal-deep);
   font-size: 14px; font-weight: 800; white-space: nowrap; }
-.ow-date b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.ow-time { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+.ow-date b { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ow-time { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 14px 6px 12px; border-radius: 999px;
   background: linear-gradient(135deg, #fff08a, #ffe066 45%, #ffd23f); color: #1f3a6e; overflow: visible; isolation: isolate;
   box-shadow: 0 4px 12px rgba(0,0,0,.14); animation: ow-bob 3.2s ease-in-out infinite; }
 .ow-time > svg.i { font-size: 18px; }
-.ow-time b { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .01em; line-height: 1; }
+.ow-time b { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .01em; line-height: 1; }
 .ow-time small { font-size: 14px; font-weight: 800; }
 /* 빛줄기가 스윽 지나가는 효과 */
 .ow-time::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; overflow: hidden;
@@ -746,7 +746,7 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .ow-time .tw { position: absolute; width: 24px; height: 24px; color: #ff6b9a; pointer-events: none; animation: ow-twinkle 1.8s ease-in-out infinite; }
 .ow-time .tw svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 1.5px rgba(160,40,90,.35)); }
 .ow-time .tw1 { left: -9px; top: -13px; }
-.ow-time .tw2 { left: 16px; top: 4px; width: 14px; height: 14px; color: #fff; animation-delay: .6s; }
+.ow-time .tw2 { left: 58%; top: -13px; width: 14px; height: 14px; color: #ffc93c; animation-delay: .6s; }
 .ow-time .tw3 { right: -10px; bottom: -12px; width: 26px; height: 26px; color: #ff9fc0; animation-delay: 1.2s; }
 @keyframes ow-shine { 0%, 55% { background-position: -150% 0, 0 0; } 100% { background-position: 250% 0, 0 0; } }
 @keyframes ow-twinkle { 0%, 100% { transform: scale(.3) rotate(0deg); opacity: 0; } 45% { transform: scale(1.1) rotate(25deg); opacity: 1; } 70% { transform: scale(.9) rotate(40deg); opacity: .9; } }
@@ -2257,7 +2257,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261201060316";
+const BUILD = "20261201060623";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
