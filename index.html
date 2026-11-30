@@ -661,6 +661,7 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .t-list li.now::before { display: none; }
 .t-list li.now::after { content: ""; position: absolute; left: 14px; right: 14px; top: -2px; height: 5px; background: var(--ori); }
 .t-list li.now .t-what { font-size: 20px; }
+.t-list li.now .t-body { padding-right: 44px; }
 .t-now { position: absolute; right: 10px; top: 12px; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: var(--pop); padding: 3px 9px; border-radius: 999px; }
 .t-alts span { border-radius: 6px; }
 .tile, .place, .minis, .facts, .compare, .sec-img, .fl-card, .tf-sec, .tf-pay article, .pk { border-radius: 14px; }
@@ -1349,6 +1350,7 @@ const TRIP = {
       {"t": "16:20", "what": "입국 수속", "note": "나봉 15:55, 수봉 16:20 도착"},
       {"t": "17:00", "what": "텐진으로 이동", "note": "지하철 공항선 &gt; 텐진역 하차"},
       {"t": "18:00", "what": "호텔 이동 및 체크인", "go": "tenjin"},
+      {"t": "18:25", "what": "나나이로 클리닉 (마운자로)", "note": "クレール天神 4층 · 예약", "go": "sushizaro"},
       {"t": "18:30~19:30", "what": "저녁식사", "note": "스시 사카바 사시스", "alts": ["이나바초 잇케이", "중화요리 니노니"], "go": "tenjin"},
       {"t": "19:30~", "what": "자유시간 (쇼핑 or 나카스 산책)", "note": "미나 텐진 지유, 무지, 유니클로, 이온몰, 지하상가 등", "alts": ["캐널시티 (~21:00)"], "go": "nakasu"},
       {"t": "", "what": "숙소 복귀하는길에 편의점 털기"},
@@ -1356,9 +1358,9 @@ const TRIP = {
     ] },
     { label: "2일차", date: "12/2", dow: "수", iso: "2026-12-02", items: [
       {"t": "07:30~08:30", "what": "아침식사", "note": "키스이마루 텐진점 (솔라리아 스테이지 BF2)", "alts": ["빵먹고싶으면 코메다 커피 / 빵스톡", "나가기 싫으면 호텔조식도 굳"], "go": "tenjin"},
-      {"t": "~09:45", "what": "외출준비 (마운자로 수령후 복귀예정)", "go": "tenjin"},
-      {"t": "10:00~11:00", "what": "마운자로 수령, 수령 후 호텔복귀해서 가져다 놓기", "note": "슬림클리닉 방문 (보냉백챙겨!!!)", "go": "tenjin"},
+      {"t": "~09:45", "what": "외출준비", "go": "tenjin"},
       {"t": "", "what": "하카타 쇼핑 (브리즈, 단톤, 간식)", "note": "브리즈 (아동복, 한큐 7층=아뮤플라자7층연결)<br>단톤 (의류, 아뮤플라자 4층)<br>근처 로피아(즉석식품, 식재료), 하카타 데이토스(간식)", "go": "hakata"},
+      {"t": "16:00", "what": "오픈클리닉 텐진 (슬림클리닉) 마운자로 수령", "note": "メットライフ天神ビル 4층 · 예약 (보냉백챙겨!!!)<br>수령 후 호텔에 가져다 놓기", "go": "sushizaro"},
       {"t": "", "what": "저녁식사 및 반주?", "note": "니노니교자야"},
       {"t": "밤", "what": "나카스산책, 이온몰, 돈키털이", "go": "nakasu"}
     ] },
@@ -2238,7 +2240,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261130223956";
+const BUILD = "20261130224154";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
