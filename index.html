@@ -1002,22 +1002,21 @@ const SPOTS = [
     sections: [
       {
         icon: "star", title: "우리가 받을 곳",
-        lede: "실제로 이 두 곳에서 처방받아요. 위에서부터 순서대로.",
+        lede: "실제로 이 두 곳에서 처방받아요. 가는 순서대로예요.",
         places: [
-          { ours: "1순위", name: "오픈클리닉 텐진", kind: "オープンクリニック 天神院", icon: "pen", tone: "dish",
-            what: "슬림클리닉이라고도 불러요. 텐진 1초메 메트라이프 텐진 빌딩 4층.",
-            schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], open: "09:00", close: "20:00" }],
-            scheduleText: ["매일 09:00 ~ 20:00"],
-            rows: [["건물", "メットライフ天神ビル 4階"], ["휴진", "없음 (구글 지도 기준)"]],
-            find: "オープンクリニック 天神院" },
-          { ours: "2순위", name: "나나이로 클리닉", kind: "なないろクリニック", icon: "pen", tone: "dish",
+          { ours: "12/1(화) 18:25 예약", name: "나나이로 클리닉", kind: "なないろクリニック", icon: "pen", tone: "dish",
             what: "텐진 3초메 クレール天神 빌딩 4층. 14시~15시는 점심시간이에요.",
             schedule: [{ days: [1, 2, 3, 5], open: "10:00", close: "14:00" }, { days: [1, 2, 3, 5], open: "15:00", close: "19:00" },
                        { days: [6], open: "10:00", close: "14:00" }, { days: [6], open: "15:00", close: "18:30" }],
             scheduleText: ["월, 화, 수, 금 10:00 ~ 19:00", "토 10:00 ~ 18:30", "점심 14:00 ~ 15:00"],
             rows: [["건물", "クレール天神 4階"], ["휴진", "목, 일"]],
-            tip: "<b>12/3(목)은 휴진</b>이에요. 12/1(화), 12/2(수)에 가요.",
-            find: "なないろクリニック 天神" }
+            find: "なないろクリニック 天神" },
+          { ours: "12/2(수) 16:00 예약", name: "오픈클리닉 텐진", kind: "オープンクリニック 天神院", icon: "pen", tone: "dish",
+            what: "슬림클리닉이라고도 불러요. 텐진 1초메 메트라이프 텐진 빌딩 4층.",
+            schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], open: "09:00", close: "20:00" }],
+            scheduleText: ["매일 09:00 ~ 20:00"],
+            rows: [["건물", "メットライフ天神ビル 4階"], ["휴진", "없음 (구글 지도 기준)"]],
+            find: "オープンクリニック 天神院" }
         ]
       },
       {
@@ -1262,7 +1261,7 @@ function placeCard(p) {
         ${badge(f)}</li>`).join("")}</ul>` : "";
   return `
     <article class="place${p.big ? " big" : ""}${p.ours ? " ours" : ""}"${p.key ? ` id="${p.anchor}-${p.key}"` : ""}>
-      ${p.ours ? `<span class="ours-tag">${ic("check")}여기서 받아요 · ${p.ours}</span>` : ""}
+      ${p.ours ? `<span class="ours-tag">${ic("check")}${p.ours}</span>` : ""}
       ${thumb}
       <div class="body">
         ${p.rows
@@ -2239,7 +2238,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261130223312";
+const BUILD = "20261130223600";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
