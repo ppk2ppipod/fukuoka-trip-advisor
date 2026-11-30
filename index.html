@@ -723,6 +723,35 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 
 .fr-btn em { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: var(--pop); padding: 1px 6px; border-radius: 999px; align-self: center; }
 .fr-note { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
+
+/* 예약 날짜 + 반짝이는 예약 시각 */
+.place.ours { padding-top: 10px; }
+.ours-tag { display: none; }
+.ours-when { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 8px; margin: 4px 0 2px; }
+.ow-date { display: flex; align-items: baseline; gap: 4px; padding: 8px 12px; border-radius: 12px; background: var(--teal-wash); color: var(--teal-deep);
+  font-size: 14px; font-weight: 800; white-space: nowrap; }
+.ow-date b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ow-time { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  background: linear-gradient(135deg, #fff08a, #ffe066 45%, #ffd23f); color: #1f3a6e; overflow: visible; isolation: isolate;
+  box-shadow: 0 4px 12px rgba(0,0,0,.14); animation: ow-bob 3.2s ease-in-out infinite; }
+.ow-time > svg.i { font-size: 18px; }
+.ow-time b { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .01em; line-height: 1; }
+.ow-time small { font-size: 14px; font-weight: 800; }
+/* 빛줄기가 스윽 지나가는 효과 */
+.ow-time::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; overflow: hidden;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.85) 45%, transparent 60%) -150% 0 / 60% 100% no-repeat,
+              linear-gradient(135deg, #fff08a, #ffe066 45%, #ffd23f);
+  animation: ow-shine 2.8s ease-in-out infinite; }
+/* 둘레에서 반짝이는 작은 별 세 개 */
+.ow-time .tw { position: absolute; width: 24px; height: 24px; color: #ff6b9a; pointer-events: none; animation: ow-twinkle 1.8s ease-in-out infinite; }
+.ow-time .tw svg { width: 100%; height: 100%; fill: currentColor; stroke: none; filter: drop-shadow(0 0 1.5px rgba(160,40,90,.35)); }
+.ow-time .tw1 { left: -9px; top: -13px; }
+.ow-time .tw2 { left: 16px; top: 4px; width: 14px; height: 14px; color: #fff; animation-delay: .6s; }
+.ow-time .tw3 { right: -10px; bottom: -12px; width: 26px; height: 26px; color: #ff9fc0; animation-delay: 1.2s; }
+@keyframes ow-shine { 0%, 55% { background-position: -150% 0, 0 0; } 100% { background-position: 250% 0, 0 0; } }
+@keyframes ow-twinkle { 0%, 100% { transform: scale(.3) rotate(0deg); opacity: 0; } 45% { transform: scale(1.1) rotate(25deg); opacity: 1; } 70% { transform: scale(.9) rotate(40deg); opacity: .9; } }
+@keyframes ow-bob { 0%, 70%, 100% { transform: translateY(0) scale(1); } 80% { transform: translateY(-2px) scale(1.03); } 90% { transform: translateY(0) scale(.99); } }
+@media (prefers-reduced-motion: reduce) { .ow-time, .ow-time::before, .ow-time .tw { animation: none; } .ow-time .tw { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -749,6 +778,7 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
   <symbol id="cup" viewBox="0 0 24 24"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M9 3c-.5 1 .5 2 0 3M13 3c-.5 1 .5 2 0 3"/></symbol>
   <symbol id="robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/></symbol>
   <symbol id="pot" viewBox="0 0 24 24"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z"/><path d="M2 11h20M8 11V8h8v3M10 5h4"/></symbol>
+  <symbol id="twinkle" viewBox="0 0 24 24"><path d="M12 1.5c.6 4.8 2.7 6.9 7.5 7.5-4.8.6-6.9 2.7-7.5 7.5-.6-4.8-2.7-6.9-7.5-7.5 4.8-.6 6.9-2.7 7.5-7.5Z" transform="translate(0 3)"/></symbol>
   <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
   <symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5M8 7h7"/></symbol>
   <symbol id="fork" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2 1-3 4-3 7h3"/></symbol>
@@ -1017,14 +1047,14 @@ const SPOTS = [
         icon: "star", title: "우리가 받을 곳",
         lede: "가는 순서대로예요.",
         places: [
-          { ours: "12/1(화) 18:25 예약", name: "나나이로 클리닉", kind: "なないろクリニック", icon: "pen", tone: "dish", img: "img/nanairo.jpg", imgPos: "center 30%",
+          { ours: { date: "12/1", dow: "화", time: "18:25" }, name: "나나이로 클리닉", kind: "なないろクリニック", icon: "pen", tone: "dish", img: "img/nanairo.jpg", imgPos: "center 30%",
             what: "텐진 3초메 クレール天神 빌딩 4층. 14시~15시는 점심시간이에요.",
             schedule: [{ days: [1, 2, 3, 5], open: "10:00", close: "14:00" }, { days: [1, 2, 3, 5], open: "15:00", close: "19:00" },
                        { days: [6], open: "10:00", close: "14:00" }, { days: [6], open: "15:00", close: "18:30" }],
             scheduleText: ["월, 화, 수, 금 10:00 ~ 19:00", "토 10:00 ~ 18:30", "점심 14:00 ~ 15:00"],
             rows: [["건물", "クレール天神 4階"], ["휴진", "목, 일"]],
             map: "https://www.google.com/maps/search/?api=1&query=%E3%81%AA%E3%81%AA%E3%81%84%E3%82%8D%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF%20%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E3-6-16" },
-          { ours: "12/2(수) 16:00 예약", name: "오픈클리닉 텐진", kind: "オープンクリニック 天神院", icon: "pen", tone: "dish", img: "img/openclinic.jpg", imgPos: "center 30%",
+          { ours: { date: "12/2", dow: "수", time: "16:00" }, name: "오픈클리닉 텐진", kind: "オープンクリニック 天神院", icon: "pen", tone: "dish", img: "img/openclinic.jpg", imgPos: "center 30%",
             what: "슬림클리닉이라고도 불러요. 텐진 1초메 메트라이프 텐진 빌딩 4층.",
             schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], open: "09:00", close: "20:00" }],
             scheduleText: ["매일 09:00 ~ 20:00"],
@@ -1222,7 +1252,13 @@ function placeCard(p) {
         ${badge(f)}</li>`).join("")}</ul>` : "";
   return `
     <article class="place${p.big ? " big" : ""}${p.ours ? " ours" : ""}"${p.key ? ` id="${p.anchor}-${p.key}"` : ""}>
-      ${p.ours ? `<span class="ours-tag">${ic("check")}${p.ours}</span>` : ""}
+      ${p.ours ? `<div class="ours-when">
+        <span class="ow-date"><b>${p.ours.date}</b>${p.ours.dow}요일</span>
+        <span class="ow-time">
+          <i class="tw tw1">${ic("twinkle")}</i><i class="tw tw2">${ic("twinkle")}</i><i class="tw tw3">${ic("twinkle")}</i>
+          ${ic("clock")}<b>${p.ours.time}</b><small>예약</small>
+        </span>
+      </div>` : ""}
       ${thumb}
       <div class="body">
         ${p.rows
@@ -2221,7 +2257,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261201055629";
+const BUILD = "20261201060316";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
