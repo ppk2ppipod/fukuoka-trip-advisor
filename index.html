@@ -701,7 +701,7 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .tf-cmp .c.cash { color: #c8402b; }
 .place .chip[class] { background: var(--teal-deep); color: var(--surface); }
 .m-chip { border: 1.5px solid var(--c); }
-.trip-head p { word-break: keep-all; }
+.trip-head h2, .trip-head p { word-break: keep-all; }
 .tile .cap .go { display: none; }
 .sos-big a, .sos-big a + a, .sos-go { box-shadow: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pack-btn .ico.map-ico, :root:not([data-theme="light"]) .pack-btn .ico.gr-ico, :root:not([data-theme="light"]) .pack-btn .ico.tf-ico, :root:not([data-theme="light"]) .pack-btn .ico.fl-ico { background: #3556a0; } }
@@ -712,6 +712,14 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .place.ours::before { content: ""; position: absolute; left: 14px; right: 14px; top: -2px; height: 5px; background: var(--ori); }
 .ours-tag { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800;
   color: #fff; background: var(--pop); padding: 3px 10px 3px 8px; border-radius: 999px; }
+
+/* 비행기 위치 버튼 (Flightradar24) */
+.fr-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 12px; background: var(--teal-wash); }
+.fr-q { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--teal-deep); }
+.fr-btn { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 8px; border-radius: 10px;
+  text-decoration: none; font-family: var(--font); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fr-btn b { font-size: 13px; font-weight: 800; opacity: .9; }
+.map.fr-map { background: var(--teal-deep); color: var(--surface); }
 </style>
 </head>
 <body>
@@ -1345,6 +1353,8 @@ function tokyoISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
 }
 
+const FR24 = "https://www.flightradar24.com/data/flights/"; // 편명별 실시간 위치·도착 예정 (Flightradar24)
+
 function tripBlock() {
   const today = tokyoISO();
   if (tripDay === null) { const i = TRIP.days.findIndex(d => d.iso === today); tripDay = i < 0 ? 0 : i; }
@@ -1383,6 +1393,11 @@ function tripBlock() {
       <span class="dday">${dlabel}</span>
     </div>
     <div class="t-tabs" role="group" aria-label="날짜 선택">${tabs}</div>
+    ${d.iso === "2026-12-01" ? `<div class="fr-strip">
+      <span class="fr-q">${ic("plane")}비행기 지금 어디쯤?</span>
+      <a class="fr-btn tone-shop" href="${FR24}lj513" target="_blank" rel="noopener"><b>나봉</b>LJ513</a>
+      <a class="fr-btn tone-dish" href="${FR24}tw205" target="_blank" rel="noopener"><b>수봉</b>TW205</a>
+    </div>` : ""}
     <ol class="t-list">${items}</ol>
     <details class="t-more" id="trip-more"${tripMore ? " open" : ""}>
       <summary>${ic("plane")}항공, 원정대 정보</summary>
@@ -1877,7 +1892,7 @@ function flightCard(f) {
       </div>
       <div class="fl-no"><b>${f.code}</b><span>${f.air}</span></div>
       <dl class="fl-notes">${f.notes.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      <div class="fl-links">${f.links.map(([u, t]) => `<a class="map" href="${u}" target="_blank" rel="noopener">${ic("link")}${t}</a>`).join("")}</div>
+      <div class="fl-links"><a class="map fr-map" href="${FR24}${f.code.toLowerCase()}" target="_blank" rel="noopener">${ic("plane")}Flightradar24로 위치 보기</a>${f.links.map(([u, t]) => `<a class="map" href="${u}" target="_blank" rel="noopener">${ic("link")}${t}</a>`).join("")}</div>
     </article>`;
 }
 
@@ -2193,7 +2208,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261130224629";
+const BUILD = "20261130225410";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
