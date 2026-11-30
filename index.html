@@ -998,13 +998,13 @@ const SPOTS = [
     id: "sushizaro",
     title: "스시자로",
     sub: "마운자로 처방",
-    tagline: "처방 병원 가격과 진료시간 한눈에",
+    tagline: "우리가 처방받을 병원 두 곳",
     cover: "img/sushizaro-trip2.jpg",
     coverPos: "center 50%",
     sections: [
       {
         icon: "star", title: "우리가 받을 곳",
-        lede: "실제로 이 두 곳에서 처방받아요. 가는 순서대로예요.",
+        lede: "가는 순서대로예요.",
         places: [
           { ours: "12/1(화) 18:25 예약", name: "나나이로 클리닉", kind: "なないろクリニック", icon: "pen", tone: "dish", img: "img/nanairo.jpg", imgPos: "center 30%",
             what: "텐진 3초메 クレール天神 빌딩 4층. 14시~15시는 점심시간이에요.",
@@ -1020,64 +1020,12 @@ const SPOTS = [
             rows: [["건물", "メットライフ天神ビル 4階"], ["휴진", "없음 (구글 지도 기준)"]],
             find: "オープンクリニック 天神院" }
         ]
-      },
-      {
-        icon: "star", title: "1개월 가격 비교",
-        lede: "싼 순서예요. 병원 이름을 누르면 아래 상세로 이동해요.",
-        compare: { anchor: "sushizaro", rows: [
-          { key: "lapis", name: "라피스", prices: { "5mg": 21000, "7.5mg": 27000 } },
-          { key: "mirai", name: "미라이", prices: { "5mg": 22000, "7.5mg": 30000 } },
-          { key: "mbc", name: "메디칼뷰티", prices: { "5mg": 22000, "7.5mg": 32000 } },
-          { key: "fontana", name: "폰타나", prices: { "5mg": 25400, "7.5mg": 40600 } }
-        ] }
-      },
-      {
-        icon: "pen", title: "병원별 상세",
-        places: [
-          { key: "lapis", anchor: "sushizaro", name: "라피스클리닉", kind: "LPC ラピスクリニック天神", icon: "pen", tone: "shop",
-            what: "7.5mg 최저가. 평일은 저녁에만 진료해요.",
-            prices: { "5mg": 21000, "7.5mg": 27000 },
-            schedule: [{ days: [1, 2, 3, 4, 5], open: "18:00", close: "22:00" }, { days: [0, 6], open: "13:00", close: "18:00" }],
-            scheduleText: ["월~금 18:00 ~ 22:00", "토, 일 13:00 ~ 18:00"],
-            rows: [["휴일", "연말연시"], ["초진료", "2,000엔"], ["LINE ID", "056zsiai"]],
-            tip: "초진료 2,000엔은 일본 거주자 기준이에요. 공식 공지상 <b>일본 방문객은 4,000엔</b>이에요.",
-            map: "https://maps.app.goo.gl/NyQzijppnv7qa8gTA",
-            line: "https://page.line.me/056zsiai?oat_referrer=PROFILE&openQrModal=true" },
-          { key: "mirai", anchor: "sushizaro", name: "미라이메디칼", kind: "ミライメディカルクリニック", icon: "pen", tone: "dish",
-            what: "하카타 리버레인 1층. 점심시간에 쉬어요.",
-            prices: { "5mg": 22000, "7.5mg": 30000 },
-            schedule: [{ days: [2, 3, 4, 5, 6], open: "10:00", close: "14:00" }, { days: [2, 3, 4, 5, 6], open: "15:30", close: "19:00" }],
-            scheduleText: ["10:00 ~ 14:00", "15:30 ~ 19:00"],
-            rows: [["위치", "하카타 리버레인 1층"], ["휴일", "일요일, 월요일"], ["초진료", "1,650엔"], ["LINE ID", "mirai8888"]],
-            tip: "엑셀의 LINE ID는 mirai8888인데, <b>LINE 열기</b> 버튼은 공식 계정(613czwhp)으로 연결돼요.",
-            map: "https://maps.app.goo.gl/1RznopeYqa5DqsReA",
-            line: "https://page.line.me/613czwhp?openQrModal=true" },
-          { key: "mbc", anchor: "sushizaro", name: "메디칼뷰티크리닉", kind: "メディカル美容クリニック福岡", icon: "pen", tone: "park",
-            what: "초진료가 없어요.",
-            prices: { "5mg": 22000, "7.5mg": 32000 },
-            schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], open: "10:00", close: "18:00" }],
-            scheduleText: ["10:00 ~ 18:00"],
-            rows: [["휴일", "없음 (구글맵 참조)"], ["초진료", "없음"], ["LINE ID", "ipj5843a"]],
-            map: "https://maps.app.goo.gl/VZZCZMamFDhzQ56w6",
-            line: "https://page.line.me/ipj5843a" },
-          { key: "fontana", anchor: "sushizaro", name: "폰타나클리닉", kind: "Fontana Clinic 天神", icon: "pen", tone: "ramen",
-            what: "4곳 중 가장 비싸요. LINE과 카카오톡 계정이 둘 다 있어요.",
-            prices: { "5mg": 25400, "7.5mg": 40600 },
-            schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], open: "10:00", close: "19:00" }],
-            scheduleText: ["10:00 ~ 19:00"],
-            rows: [["휴일", "없음 (구글맵 참조)"], ["카카오톡", "fontanaclinic"]],
-            map: "https://maps.app.goo.gl/kGd31SHktSdnNTKA9",
-            line: "https://page.line.me/528msapn?liff.referrer=https%3A%2F%2Ffontana-clinic.jp%2F" }
-        ],
-        minis: [
-          { name: "모데나클리닉", icon: "pen", tone: "dish", desc: "아직 정보 없음", find: "모데나클리닉 후쿠오카" }
-        ]
       }
     ],
     facts: [
-      { icon: "star", k: "7.5mg 최저", v: "라피스 27,000엔" },
-      { icon: "clock", k: "진료 시간", v: "라피스 평일은 저녁, 미라이 일·월 휴진" },
-      { icon: "pin", k: "동선", v: "텐진, 하카타 리버레인" }
+      { icon: "clock", k: "12/1(화)", v: "18:25 나나이로" },
+      { icon: "clock", k: "12/2(수)", v: "16:00 오픈클리닉" },
+      { icon: "pin", k: "동선", v: "둘 다 텐진, 4층" }
     ]
   },
   {
@@ -2241,7 +2189,7 @@ setInterval(() => { if (!["#weather", "#map", "#taxfree"].includes(location.hash
 
 // 홈 화면 바로가기는 다시 열어도 예전 화면을 그대로 띄워서, 열 때마다 새 버전이 있는지 한 번 보고 있으면 새로 불러온다.
 // BUILD 값은 tools/build.sh가 공개 사이트용 파일에만 채운다.
-const BUILD = "20261130224347";
+const BUILD = "20261130224501";
 let lastCheck = 0;
 async function checkUpdate() {
   if (BUILD.startsWith("__") || Date.now() - lastCheck < 30000) return;
