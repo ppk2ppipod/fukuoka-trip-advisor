@@ -1071,8 +1071,7 @@ const SPOTS = [
   },
   {
     id: "sushizaro-news",
-    title: "스시자로뉴스",
-    pageTitle: "후쿠오카크리닉정보",
+    title: "후쿠오카크리닉정보",
     sub: "12/1 정리",
     tagline: "텐진·하카타 5mg·7.5mg 3개월분(12개) 가격과 예약",
     cover: "img/mounjaro.jpg",
@@ -1104,6 +1103,17 @@ const SPOTS = [
             what: "재고가 한정돼 있어 전날까지 예약하래요.",
             rows: [["5mg 12개", "89,100엔* (약 75만 원)"], ["7.5mg 12개", "118,800엔* (약 99만 원)"], ["진찰료", "무료"], ["예약", "필수 · 당일 방문 불가"]] }
         ]
+      },
+      {
+        icon: "target", title: "한국 가격과 비교 (참고)",
+        lede: "한국은 비급여라 약국마다 달라요. 진료비는 따로예요.",
+        places: [
+          { name: "한국 약국 가격", kind: "닥터나우 · 전국 약국 2,128곳", icon: "pill", tone: "dish",
+            what: "같은 12개를 한국에서 사면 일본 최저가(모데나)의 약 2배예요.",
+            rows: [["5mg 4개 평균", "391,112원 (최저 약 36만 원)"], ["7.5mg 4개 평균", "547,716원 (최저 약 51만 원)"],
+                   ["5mg 12개", "약 117만 원 (최저 약 108만 원)"], ["7.5mg 12개", "약 164만 원 (최저 약 153만 원)"],
+                   ["모데나와 차이", "5mg 약 60만 원, 7.5mg 약 83만 원 (평균 기준)"], ["기준", "평균은 11/12 집계, 최저가는 10월 이후 안내"]] }
+        ]
       }
     ],
     facts: [
@@ -1111,7 +1121,7 @@ const SPOTS = [
       { icon: "walk", k: "당일 방문", v: "나나이로 (목·일 휴진)" },
       { icon: "chat", k: "한국어", v: "FONTANA" }
     ],
-    credits: "가격·예약은 11/14~11/26 확인 기준(대부분 Weblio 정리, 나나이로·FONTANA는 공식 페이지). 예약 전 세금 포함 총액을 꼭 다시 물어보세요. 처방과 용량은 의사가 정해요. 사진: Wikimedia Commons (CC BY-SA 4.0)"
+    credits: "가격·예약은 11/14~11/26 확인 기준(대부분 Weblio 정리, 나나이로·FONTANA는 공식 페이지). 예약 전 세금 포함 총액을 꼭 다시 물어보세요. 처방과 용량은 의사가 정해요. 한국 가격은 닥터나우 조사. 사진: Wikimedia Commons (CC BY-SA 4.0)"
   },
   {
     id: "more",
@@ -1372,7 +1382,7 @@ function detail(s) {
         <a class="back" href="#">${ic("back")}목록</a>
         <span class="pill-brand">Fukuoka Trip Advisor</span>
       </div>
-      <div class="d-title"><h2>${s.pageTitle || s.title}<br>(${s.sub})</h2><p>${s.tagline}</p></div>
+      <div class="d-title"><h2>${s.title}<br>(${s.sub})</h2><p>${s.tagline}</p></div>
     </header>
     <div class="gutter">
       <div class="sections">${secs}</div>
