@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나봉·수봉 비행 추적</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#f7f4ee; --card:#fff; --ink:#222; --sub:#666; --a:#e0533d; --b:#2b7bd6; --line:#e6e0d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16171a; --card:#212328; --ink:#eee; --sub:#9aa; --line:#33363c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  header { padding:14px 16px 6px; }
+  h1 { font-size:19px; margin:0; }
+  .meta { font-size:12px; color:var(--sub); margin-top:4px; }
+  #map { height:52vh; min-height:300px; margin:8px 16px; border-radius:14px; border:1px solid var(--line); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; padding:0 16px 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; border-left:6px solid var(--c); }
+  .card h2 { margin:0 0 2px; font-size:17px; }
+  .card h2 small { font-weight:normal; color:var(--sub); font-size:13px; }
+  .status { font-size:14px; margin:6px 0; font-weight:600; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:13px; }
+  .grid span { color:var(--sub); }
+  .links { margin-top:8px; font-size:12px; }
+  .links a { color:var(--c); margin-right:10px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0 2px; }
+  .bar i { display:block; height:100%; background:var(--c); width:0; transition:width .6s; }
+  .lbl { background:var(--c) !important; color:#fff !important; border:none !important; font-weight:700; font-size:13px; padding:2px 8px !important; border-radius:10px !important; box-shadow:0 1px 4px rgba(0,0,0,.3) !important; }
+  .lbl::before { display:none; }
+  .plane { font-size:26px; line-height:26px; text-align:center; filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+  button { font:inherit; font-size:13px; padding:5px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>✈️ 나봉 · 수봉 후쿠오카행 실시간 위치</h1>
+  <div class="meta"><span id="upd">불러오는 중…</span> · 20초마다 자동 갱신 <button id="refresh">지금 갱신</button></div>
+</header>
+<div id="map"></div>
+<div class="cards" id="cards"></div>
+<div class="meta" style="padding:0 16px 20px">데이터: ADS-B 공개 수신망(adsb.lol)을 GitHub Actions가 30초마다 받아 저장. 수신기가 없는 바다 위에서는 잠시 신호가 끊길 수 있어요. 끊기면 마지막 위치를 보여줍니다.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const FUK = { lat: 33.5859, lon: 130.4511 };
+const FLIGHTS = [
+  { id:'LJ513', who:'나봉', airline:'에어부산', color:'#e0533d', callsigns:['JNA513','ABL513'] },
+  { id:'TW205', who:'수봉', airline:'트리니티항공', color:'#2b7bd6', callsigns:['TWB205'] },
+];
+const DATA_URL = 'https://raw.githubusercontent.com/ppk2ppipod/fukuoka-trip-advisor/flight-data/data.json';
+const DIRECT_URL = 'https://api.adsb.lol/v2/point/35.0/128.6/250';
+const map = L.map('map', { zoomControl:true }).setView([34.2, 129.5], 7);
+L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  attribution:'© OpenStreetMap © CARTO', maxZoom:12 }).addTo(map);
+L.marker([FUK.lat, FUK.lon], { icon: L.divIcon({ className:'', html:'<div style="font-size:22px">🛬</div>', iconSize:[24,24], iconAnchor:[12,12] }) })
+  .addTo(map).bindTooltip('후쿠오카 공항', { permanent:true, direction:'bottom', offset:[0,10] });
+
+const state = {};
+for (const f of FLIGHTS) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('trk_' + f.id)); } catch (e) {}
+  if (saved && Date.now() - saved.t > 6 * 3600e3) saved = null;
+  state[f.id] = { last: saved ? saved.last : null, trail: saved ? saved.trail : [], startDist: saved ? saved.startDist : null, marker:null, line:null, info:null };
+  document.getElementById('cards').insertAdjacentHTML('beforeend', `
+    <div class="card" style="--c:${f.color}" id="c_${f.id}">
+      <h2>${f.who} <small>${f.airline} ${f.id}</small></h2>
+      <div class="status" id="s_${f.id}">확인 중…</div>
+      <div class="bar"><i id="b_${f.id}"></i></div>
+      <div class="grid" id="g_${f.id}"></div>
+      <div class="links">
+        <a target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${f.id.toLowerCase()}">Flightradar24</a>
+        <a target="_blank" rel="noopener" href="https://www.flightaware.com/live/flight/${f.callsigns[0]}">FlightAware</a>
+        <a target="_blank" rel="noopener" href="https://globe.adsb.lol/?callsign=${f.callsigns[0]}">ADSB 지도</a>
+      </div>
+    </div>`);
+}
+
+async function fetchJSON(url) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+  try { const r = await fetch(url, { signal: ctl.signal, cache:'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+// 1순위: GitHub Actions가 30초마다 저장하는 파일 / 2순위: adsb.lol 직접(브라우저가 허용할 때만)
+async function getData() {
+  try {
+    const d = await fetchJSON(DATA_URL + '?t=' + Date.now());
+    if (d.flights && Date.now() - d.updated < 3 * 60e3) return { ok:true, src:'GitHub 수집기', flights:d.flights };
+  } catch (e) {}
+  try {
+    const d = await fetchJSON(DIRECT_URL), flights = {};
+    for (const f of FLIGHTS) {
+      const a = (d.ac || []).find(x => f.callsigns.includes((x.flight || '').trim()) && x.lat != null);
+      if (a) flights[f.id] = { last: { lat:a.lat, lon:a.lon, alt:a.alt_baro, gs:a.gs, trk:a.track ?? a.true_heading,
+        vr:a.baro_rate ?? a.geom_rate, reg:a.r, type:a.t, t:d.now - 1000 * (a.seen_pos ?? a.seen ?? 0) } };
+    }
+    return { ok:true, src:'adsb.lol 직접', flights };
+  } catch (e) {}
+  return { ok:false, flights:{} };
+}
+
+function distKm(a, b, c, d) {
+  const R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+  const h = Math.sin(x/2)**2 + Math.cos(a*r) * Math.cos(c*r) * Math.sin(y/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtT = ms => new Date(ms).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Seoul' });
+
+function render(f, res) {
+  const s = state[f.id], srv = res.flights[f.id];
+  const stEl = document.getElementById('s_' + f.id), gEl = document.getElementById('g_' + f.id);
+  if (srv && srv.last && (!s.last || srv.last.t >= s.last.t)) {
+    s.last = srv.last;
+    if (srv.trail && srv.trail.length >= s.trail.length) s.trail = srv.trail;
+    else { const p = s.trail[s.trail.length - 1]; if (!p || p[0] !== s.last.lat || p[1] !== s.last.lon) s.trail.push([s.last.lat, s.last.lon]); }
+  }
+  const L0 = s.last;
+  if (!L0) {
+    stEl.textContent = res.ok ? '⏳ 아직 신호가 잡히지 않았어요 (출발 전이거나 수신 범위 밖)' : '⚠️ 데이터 서버에 연결하지 못했어요';
+    gEl.innerHTML = ''; return;
+  }
+  const d = distKm(L0.lat, L0.lon, FUK.lat, FUK.lon);
+  if (s.startDist == null || d > s.startDist) s.startDist = Math.max(d, 1);
+  const onGround = L0.alt === 'ground';
+  const stale = Date.now() - L0.t > 90e3;
+  let status;
+  if (onGround && d < 5) status = '🎉 후쿠오카 공항 도착!';
+  else if (onGround) status = '🛫 출발 공항 지상에서 대기 중';
+  else if (L0.vr < -500 && d < 120) status = '🛬 후쿠오카로 하강 중';
+  else if (L0.vr > 500) status = '🛫 상승 중';
+  else status = '✈️ 순항 중';
+  if (stale) status += ` · 마지막 신호 ${Math.round((Date.now() - L0.t) / 60000)}분 전`;
+  stEl.textContent = status;
+  const pct = Math.max(0, Math.min(100, (1 - d / s.startDist) * 100));
+  document.getElementById('b_' + f.id).style.width = (onGround && d < 5 ? 100 : pct) + '%';
+  const eta = (!onGround && L0.gs > 100) ? Date.now() + (d / (L0.gs * 1.852)) * 3600e3 + (d > 40 ? 8 * 60e3 : 0) : null;
+  gEl.innerHTML = `
+    <span>남은 거리</span><b>${d.toFixed(0)} km</b>
+    <span>예상 도착(대략)</span><b>${eta ? fmtT(eta) + ' (한국시간)' : '-'}</b>
+    <span>고도</span><b>${onGround ? '지상' : (L0.alt != null ? Math.round(L0.alt * 0.3048).toLocaleString() + ' m' : '-')}</b>
+    <span>속도</span><b>${L0.gs != null ? Math.round(L0.gs * 1.852) + ' km/h' : '-'}</b>
+    <span>기체</span><b>${[L0.type, L0.reg].filter(Boolean).join(' · ') || '-'}</b>
+    <span>위치 시각</span><b>${fmtT(L0.t)}</b>`;
+  if (onGround && d > 5) document.getElementById('b_' + f.id).style.width = '0%';
+  const icon = L.divIcon({ className:'', iconSize:[30,30], iconAnchor:[15,15],
+    html:`<div class="plane" style="transform:rotate(${(L0.trk ?? 90) - 45}deg)">✈️</div>` });
+  if (!s.marker) {
+    s.marker = L.marker([L0.lat, L0.lon], { icon }).addTo(map)
+      .bindTooltip(`${f.who} · ${f.id}`, { permanent:true, direction:'right', offset:[14,0], className:'lbl' });
+    s.marker.getTooltip().getElement && setTimeout(() => { const el = s.marker.getTooltip().getElement(); if (el) el.style.setProperty('--c', f.color); }, 0);
+    s.line = L.polyline(s.trail, { color:f.color, weight:3, opacity:.8 }).addTo(map);
+  } else { s.marker.setLatLng([L0.lat, L0.lon]).setIcon(icon); s.line.setLatLngs(s.trail); }
+  const tip = s.marker.getTooltip().getElement(); if (tip) tip.style.setProperty('--c', f.color);
+  try { localStorage.setItem('trk_' + f.id, JSON.stringify({ t:Date.now(), last:s.last, trail:s.trail, startDist:s.startDist })); } catch (e) {}
+}
+
+let fitted = false;
+async function tick() {
+  const res = await getData();
+  FLIGHTS.forEach(f => render(f, res));
+  document.getElementById('upd').textContent = '마지막 갱신 ' + new Date().toLocaleTimeString('ko-KR', { timeZone:'Asia/Seoul' }) + (res.src ? ' (' + res.src + ')' : '');
+  const pts = FLIGHTS.map(f => state[f.id].last).filter(Boolean).map(p => [p.lat, p.lon]);
+  if (!fitted && pts.length) { map.fitBounds(L.latLngBounds([...pts, [FUK.lat, FUK.lon]]).pad(0.3), { maxZoom:8 }); fitted = true; }
+}
+document.getElementById('refresh').onclick = tick;
+tick(); setInterval(tick, 20000);
+</script>
+</body>
+</html>

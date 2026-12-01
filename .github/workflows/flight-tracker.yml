@@ -1,0 +1,26 @@
+name: flight-tracker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['flight/**', '.github/workflows/flight-tracker.yml']
+permissions:
+  contents: write
+concurrency:
+  group: flight-tracker
+  cancel-in-progress: true
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 290
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare data branch
+        run: |
+          git config --global user.name "flight-bot"
+          git config --global user.email "flight-bot@users.noreply.github.com"
+          mkdir data && cd data && git init -q -b flight-data
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          echo '{}' > data.json && git add data.json && git commit -q -m "flight data"
+      - name: Poll flights
+        run: python3 flight/collect.py
