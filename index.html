@@ -1070,6 +1070,50 @@ const SPOTS = [
     ]
   },
   {
+    id: "sushizaro-news",
+    title: "스시자로뉴스",
+    pageTitle: "후쿠오카크리닉정보",
+    sub: "12/1 정리",
+    tagline: "텐진·하카타 5mg·7.5mg 3개월분(12개) 가격과 예약",
+    cover: "img/mounjaro.jpg",
+    coverPos: "center 50%",
+    sections: [
+      {
+        icon: "star", title: "오늘의 뉴스",
+        lede: "12월 1일 기준이에요.",
+        places: [
+          { name: "가격 인상 소식", kind: "12/1", icon: "sos", tone: "dish",
+            what: "일본 정부나 릴리가 올린 게 아니에요. 공식 약가는 8월에 오히려 25% 내렸어요. 12월 1일에 도쿄핏 클리닉과 UB클리닉 온라인 같은 일부 클리닉이 값을 올렸어요. 후쿠오카 클리닉은 11월 말 확인 기준으로 아직 그대로예요.",
+            bullets: ["한국인 몰려 예약 마감 잇따름", "반입은 본인 휴대 3개월분(12개)까지", "되팔면 처벌"] }
+        ]
+      },
+      {
+        icon: "pen", title: "3개월분(12개) 싼 순서",
+        lede: "원화는 100엔=836.85원으로 계산했어요. *는 4개 가격×3.",
+        places: [
+          { name: "모데나 클리닉 본원", kind: "MODENA CLINIC · 텐진 다이묘", icon: "pen", tone: "dish",
+            what: "5mg·7.5mg 모두 가장 싸요. 예약 없이 가면 약을 못 받아요.",
+            rows: [["5mg 12개", "68,400엔 (약 57만 원)"], ["7.5mg 12개", "96,900엔 (약 81만 원)"], ["진찰료", "없음"], ["예약", "필수 · LINE @883segwo로만"], ["12월", "12/11까지 마감, 12/12 이후 신청"]] },
+          { name: "FONTANA 클리닉", kind: "텐진 이마이즈미", icon: "pen", tone: "dish",
+            what: "한국어 스태프가 매일 있어요. 12월 중순 이후 빈자리가 많아요.",
+            rows: [["5mg 12개", "72,000엔 (약 60만 원)"], ["7.5mg 12개", "116,100엔 (약 97만 원)"], ["진찰료", "초진·재진 무료"], ["예약", "필수 · 웹 또는 카톡 fontanaclinic"]] },
+          { name: "나나이로 클리닉", kind: "なないろクリニック · 텐진", icon: "pen", tone: "dish",
+            what: "유일하게 예약 없이 당일 방문 가능해요. 목·일 휴진, 토요일 15시 이후는 예약자만.",
+            rows: [["5mg 12개", "81,600엔* (약 68만 원)"], ["7.5mg 12개", "105,600엔* (약 88만 원)"], ["진찰료", "0엔 (처방 못 받으면 11,000엔)"], ["예약", "당일 방문 가능"]] },
+          { name: "CoCo셀 메디컬 클리닉", kind: "나카스카와바타", icon: "pen", tone: "dish",
+            what: "재고가 한정돼 있어 전날까지 예약하래요.",
+            rows: [["5mg 12개", "89,100엔* (약 75만 원)"], ["7.5mg 12개", "118,800엔* (약 99만 원)"], ["진찰료", "무료"], ["예약", "필수 · 당일 방문 불가"]] }
+        ]
+      }
+    ],
+    facts: [
+      { icon: "star", k: "가장 쌈", v: "모데나 본원 (LINE 예약)" },
+      { icon: "walk", k: "당일 방문", v: "나나이로 (목·일 휴진)" },
+      { icon: "chat", k: "한국어", v: "FONTANA" }
+    ],
+    credits: "가격·예약은 11/14~11/26 확인 기준(대부분 Weblio 정리, 나나이로·FONTANA는 공식 페이지). 예약 전 세금 포함 총액을 꼭 다시 물어보세요. 처방과 용량은 의사가 정해요. 사진: Wikimedia Commons (CC BY-SA 4.0)"
+  },
+  {
     id: "more",
     title: "그외 갈곳",
     sub: "산책 & 휴식",
@@ -1328,7 +1372,7 @@ function detail(s) {
         <a class="back" href="#">${ic("back")}목록</a>
         <span class="pill-brand">Fukuoka Trip Advisor</span>
       </div>
-      <div class="d-title"><h2>${s.title}<br>(${s.sub})</h2><p>${s.tagline}</p></div>
+      <div class="d-title"><h2>${s.pageTitle || s.title}<br>(${s.sub})</h2><p>${s.tagline}</p></div>
     </header>
     <div class="gutter">
       <div class="sections">${secs}</div>
