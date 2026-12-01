@@ -722,6 +722,7 @@ a.t-what svg { color: var(--teal); font-size: 16px; }
 .map.fr-map { background: var(--teal-deep); color: var(--surface); }
 
 .fr-btn em { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: var(--pop); padding: 1px 6px; border-radius: 999px; align-self: center; }
+.fr-live { grid-column: 1 / -1; background: var(--teal-deep); color: var(--surface); flex-wrap: wrap; }
 .fr-note { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
 
 /* 예약 날짜 + 반짝이는 예약 시각 */
@@ -1494,11 +1495,8 @@ function tripBlock() {
     <div class="t-tabs" role="group" aria-label="날짜 선택">${tabs}</div>
     ${d.iso === "2026-12-01" ? `<div class="fr-strip">
       <span class="fr-q">${ic("plane")}비행기 지금 어디쯤?</span>
-      ${[["나봉", "shop", "LJ513", "15:00", "15:55"], ["수봉", "dish", "TW205", "14:45", "16:20"]].map(([who, tone, code, dep, arr]) => {
-        const f = frLink(code, "2026-12-01", dep, arr);
-        return `<a class="fr-btn tone-${tone}" href="${f.href}" target="_blank" rel="noopener"><b>${who}</b>${code}${f.live ? `<em>실시간</em>` : ""}</a>`;
-      }).join("")}
-      <small class="fr-note">비행 중엔 레이더 지도로, 그 전후엔 운항 정보로 열려요</small>
+      <a class="fr-btn fr-live" href="flight/" target="_blank" rel="noopener"><b>나봉 LJ513 · 수봉 TW205</b>실시간 위치 지도<em>LIVE</em></a>
+      <small class="fr-note">두 비행기를 한 지도에서 이름표로 보여줘요 (20초마다 갱신)</small>
     </div>` : ""}
     <ol class="t-list">${items}</ol>
     <details class="t-more" id="trip-more"${tripMore ? " open" : ""}>
