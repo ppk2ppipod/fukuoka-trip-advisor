@@ -50,8 +50,13 @@ const FLIGHTS = [
 const DATA_URL = 'https://raw.githubusercontent.com/ppk2ppipod/fukuoka-trip-advisor/flight-data/data.json';
 const DIRECT_URL = 'https://api.adsb.lol/v2/point/35.0/128.6/250';
 const map = L.map('map', { zoomControl:true }).setView([34.2, 129.5], 7);
-L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  attribution:'© OpenStreetMap © CARTO', maxZoom:12 }).addTo(map);
+// 기본 OSM 타일, 안 뜨면 CARTO 타일로 교체
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap', maxZoom:12 }).addTo(map);
+let tileErr = 0;
+osm.on('tileerror', () => { if (++tileErr === 3) { map.removeLayer(osm);
+  L.tileLayer('https://{s}.basemap.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution:'© OpenStreetMap © CARTO', maxZoom:12 }).addTo(map); } });
+setTimeout(() => map.invalidateSize(), 300);
+window.addEventListener('resize', () => map.invalidateSize());
 L.marker([FUK.lat, FUK.lon], { icon: L.divIcon({ className:'', html:'<div style="font-size:22px">🛬</div>', iconSize:[24,24], iconAnchor:[12,12] }) })
   .addTo(map).bindTooltip('후쿠오카 공항', { permanent:true, direction:'bottom', offset:[0,10] });
 
